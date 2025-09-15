@@ -4,11 +4,11 @@
 #include <unistd.h>
 #include "util.h"  
 #define MAX 1024
-
+class channel;
 class Epoll {  
-    private:
-        int epfd;
     public:
+        int epfd;
+
         Epoll() {
             epfd = epoll_create1(0);
             errif(epfd == -1, "epoll create error"); 
@@ -27,11 +27,15 @@ class Epoll {
             errif(epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &ev) == -1, "epoll add error");
         }
         
-        std::vector<epoll_event> get() {
+        std::vector<channel*> get() {
             std::vector<epoll_event> events(MAX); 
             int nfds = epoll_wait(epfd, events.data(), MAX, -1);
             errif(nfds == -1, "epoll wait error");
             events.resize(nfds);  
-            return events;
+            std::vector<channel*>result;
+            for(size_t i=0;i<events.size();i++){
+                result.push_back((channel*)events[i].data.ptr);
+            }
+            return result;
         }
 };

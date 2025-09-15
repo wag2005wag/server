@@ -4,7 +4,7 @@
 #include <iostream>
 #include <strings.h>  
 #include <unistd.h>   
-
+#include"channel.h"
 #define READ_BUFFER 1024  
 
 void new_connection(int sockfd, Epoll *ep);
@@ -13,15 +13,16 @@ void deal_read(int sockfd);
 int main() {
     Connection *conn = new Connection();  
     Epoll *ep = new Epoll();  
-    ep->add(conn->sockfd, EPOLLIN | EPOLLET);
-    
+    channel *serv_channel=new channel(ep,conn->sockfd);
+    serv_channel->set_event(EPOLLIN | EPOLLET);
+    serv_channel->add();
     while(true) {
-        std::vector<epoll_event> events = ep->get();
+        std::vector<channel*> events = ep->get();
         for (auto it = events.begin(); it != events.end(); ++it) {
-            if (it->data.fd == conn->sockfd) {  
+            if ((*it)->get_fd()== conn->sockfd) {  
                 new_connection(conn->sockfd, ep);
             } else {
-                deal_read(it->data.fd);  
+                deal_read((*it)->get_fd());  
             }
         }
     }
@@ -38,7 +39,9 @@ void new_connection(int sockfd, Epoll *ep) {
     errif(client_sockfd == -1, "accept error");
     
     Connection::setnonblocking(client_sockfd);  
-    ep->add(client_sockfd, EPOLLIN | EPOLLET);
+    channel *client_channel=new channel(ep,client_sockfd);
+    client_channel->set_event(EPOLLIN | EPOLLET);
+    client_channel->add();
     std::cout << "new connection" << std::endl;
 }
 
