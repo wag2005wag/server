@@ -3,13 +3,16 @@
 #include"epoll.h"
 #include<unistd.h>
 #include <strings.h>
+#include<functional>
 class Epoll;
 class channel{
     private:
         Epoll *ep;
         int fd;
         int event;
+        
     public:
+        std::function<void()>callback;
         channel(Epoll *ep,int fd){
             this->ep=ep;
             this->fd=fd;
@@ -37,6 +40,10 @@ class channel{
             ev.data.fd=this->fd;
             epoll_ctl(ep->epfd, EPOLL_CTL_MOD, fd, &ev);
         }
+        void set_callback(std::function<void()>callback){
+            this->callback=callback;
+        }
+
         
 
 };

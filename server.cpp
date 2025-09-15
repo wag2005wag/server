@@ -9,27 +9,28 @@
 
 void new_connection(int sockfd, Epoll *ep);
 void deal_read(int sockfd);
+void loop(Epoll *ep);
 
 int main() {
     Connection *conn = new Connection();  
     Epoll *ep = new Epoll();  
     channel *serv_channel=new channel(ep,conn->sockfd);
     serv_channel->set_event(EPOLLIN | EPOLLET);
+    serv_channel->set_callback(std::bind(&new_connection, conn->sockfd,ep));
     serv_channel->add();
-    while(true) {
-        std::vector<channel*> events = ep->get();
-        for (auto it = events.begin(); it != events.end(); ++it) {
-            if ((*it)->get_fd()== conn->sockfd) {  
-                new_connection(conn->sockfd, ep);
-            } else {
-                deal_read((*it)->get_fd());  
-            }
-        }
-    }
+    loop(ep);
     
     delete conn;
     delete ep;
     return 0;
+}
+void loop(Epoll *ep){
+    while(1){
+        std::vector<channel*>events=ep->get();
+        for(auto it=events.begin();it!=events.end();it++){
+            (*it)->callback;
+        }
+    }
 }
 
 void new_connection(int sockfd, Epoll *ep) {
@@ -40,6 +41,7 @@ void new_connection(int sockfd, Epoll *ep) {
     
     Connection::setnonblocking(client_sockfd);  
     channel *client_channel=new channel(ep,client_sockfd);
+    client_channel->set_callback(std::bind(&deal_read, client_sockfd));
     client_channel->set_event(EPOLLIN | EPOLLET);
     client_channel->add();
     std::cout << "new connection" << std::endl;
