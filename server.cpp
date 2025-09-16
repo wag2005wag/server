@@ -2,9 +2,11 @@
 #include "connect.h"
 #include <vector>
 #include <iostream>
+#include<string>
 #include <strings.h>  
 #include <unistd.h>   
 #include"channel.h"
+#include"buffer.h"
 #define READ_BUFFER 1024  
 
 void new_connection(int sockfd, Epoll *ep);
@@ -49,18 +51,21 @@ void new_connection(int sockfd, Epoll *ep) {
 
 void deal_read(int sockfd) {
     char buf[READ_BUFFER];  
+    buffer* read_buffer=new buffer();
     while(true) {
+
         bzero(&buf, sizeof(buf));
         ssize_t bytes_read = read(sockfd, buf, sizeof(buf));
+        std::string str(buf);
         if (bytes_read > 0) {
             printf("message from client fd %d: %s\n", sockfd, buf);
-            write(sockfd, buf, sizeof(buf));
+            read_buffer->write(str);
         } else if (bytes_read == -1 && errno == EINTR) {
             printf("continue reading");
             continue;
         } else if (bytes_read == -1 && ((errno == EAGAIN) || (errno == EWOULDBLOCK))) {
             printf("finish reading once, errno: %d\n", errno);
-            break;
+            write(sockfd,read_buffer->get().c_str(),read_buffer->get().size());
         } else if (bytes_read == 0) {
             printf("EOF, client fd %d disconnected\n", sockfd);
             close(sockfd);
