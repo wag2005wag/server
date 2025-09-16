@@ -4,6 +4,8 @@
 #include <string.h>
 #include <unistd.h>
 #include "util.h"
+#include"buffer.h"
+#include<string>
 
 #define BUFFER_SIZE 1024 
 
@@ -18,27 +20,40 @@ int main() {
     serv_addr.sin_port = htons(8888);
 
     errif(connect(sockfd, (sockaddr*)&serv_addr, sizeof(serv_addr)) == -1, "socket connect error");
-    
+    std::string send_string;
+    std::string rec_string;
+    char buf[1024];
     while(true){
-        char buf[BUFFER_SIZE];  //在这个版本，buf大小必须大于或等于服务器端buf大小，不然会出错，想想为什么？
-        bzero(&buf, sizeof(buf));
-        scanf("%s", buf);
-        ssize_t write_bytes = write(sockfd, buf, sizeof(buf));
+        std::getline(std::cin, send_string);
+        send_string+="\n";
+        ssize_t write_bytes = write(sockfd, send_string.c_str(), send_string.size());
         if(write_bytes == -1){
             printf("socket already disconnected, can't write any more!\n");
             break;
         }
-        bzero(&buf, sizeof(buf));
+        size_t sum=0;
+        while (sum<send_string.size()){
         ssize_t read_bytes = read(sockfd, buf, sizeof(buf));
         if(read_bytes > 0){
-            printf("message from server: %s\n", buf);
+            std::string temp(buf);
+            rec_string+=temp;
+            std::cout<<rec_string;
+            sum+=temp.size();
+            temp.clear();
+            
         }else if(read_bytes == 0){
             printf("server socket disconnected!\n");
             break;
         }else if(read_bytes == -1){
+            std::cout<<"disconnect";
             close(sockfd);
             errif(true, "socket read error");
         }
+        bzero(buf,sizeof(buf));
+        
+
+    }
+    send_string.clear();
     }
     close(sockfd);
     return 0;

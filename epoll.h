@@ -20,13 +20,12 @@ class Epoll {
             }
         }
         
-        void add(int fd, int event) {
+        void add(int fd, int event, channel* ch) {  // 新增 channel* 参数
             struct epoll_event ev;
-            ev.data.fd = fd;
+             ev.data.ptr = ch;  // 仅设置 ptr，指向对应的 channel 对象
             ev.events = event;
             errif(epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &ev) == -1, "epoll add error");
         }
-        
         std::vector<channel*> get() {
             std::vector<epoll_event> events(MAX); 
             int nfds = epoll_wait(epfd, events.data(), MAX, -1);

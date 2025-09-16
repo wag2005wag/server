@@ -30,7 +30,7 @@ void loop(Epoll *ep){
     while(1){
         std::vector<channel*>events=ep->get();
         for(auto it=events.begin();it!=events.end();it++){
-            (*it)->callback;
+            (*it)->callback();
         }
     }
 }
@@ -66,6 +66,7 @@ void deal_read(int sockfd) {
         } else if (bytes_read == -1 && ((errno == EAGAIN) || (errno == EWOULDBLOCK))) {
             printf("finish reading once, errno: %d\n", errno);
             write(sockfd,read_buffer->get().c_str(),read_buffer->get().size());
+            break;
         } else if (bytes_read == 0) {
             printf("EOF, client fd %d disconnected\n", sockfd);
             close(sockfd);

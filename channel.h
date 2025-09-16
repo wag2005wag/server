@@ -24,20 +24,20 @@ class channel{
         void set_event(int event){
             this->event=event;
         }
-        void add(){
+        void add() {
             struct epoll_event ev;
             bzero(&ev, sizeof(ev));
-            ev.data.ptr=this;
-            ev.events=event;
-            ev.data.fd=this->fd;
-            epoll_ctl(ep->epfd, EPOLL_CTL_ADD, fd, &ev);
+            ev.data.ptr = this;  // 指向当前 channel 对象
+            ev.events = event;
+            epoll_ctl(ep->epfd, EPOLL_CTL_ADD, fd, &ev);  // 直接调用 epoll_ctl
         }
-        void modify(){
+
+// modify 方法同理，确保 data.ptr = this
+        void modify() {
             struct epoll_event ev;
             bzero(&ev, sizeof(ev));
-            ev.data.ptr=this;
-            ev.events=event;
-            ev.data.fd=this->fd;
+            ev.data.ptr = this;
+            ev.events = event;
             epoll_ctl(ep->epfd, EPOLL_CTL_MOD, fd, &ev);
         }
         void set_callback(std::function<void()>callback){
